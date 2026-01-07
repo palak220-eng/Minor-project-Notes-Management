@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notes Management App</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col items-center p-6">
+
+  <h1 class="text-3xl font-bold text-blue-600 mb-6">📝 Notes Management App</h1>
+
+  <!-- Input Section -->
+  <div class="w-full max-w-md bg-white p-4 rounded-2xl shadow-lg">
+    <textarea id="noteInput" placeholder="Write your note here..." class="w-full border rounded-lg p-2 focus:ring focus:ring-blue-300 resize-none"></textarea>
+    <button onclick="addNote()" class="bg-blue-500 text-white px-4 py-2 mt-3 rounded-lg hover:bg-blue-600 w-full">Add Note</button>
+    <p id="warning" class="text-red-500 text-sm mt-2 hidden">⚠️ Please write something before adding a note.</p>
+  </div>
+
+  <!-- Notes Display Section -->
+  <div id="notesContainer" class="grid gap-4 mt-8 w-full max-w-md"></div>
+
+  <script>
+    // Fetch notes from localStorage
+    function getNotes() {
+      return JSON.parse(localStorage.getItem("notes") || "[]");
+    }
+
+    // Save notes to localStorage
+    function saveNotes(notes) {
+      localStorage.setItem("notes", JSON.stringify(notes));
+    }
+
+    // Display all notes
+    function displayNotes() {
+      const container = document.getElementById("notesContainer");
+      container.innerHTML = "";
+      const notes = getNotes();
+
+      notes.forEach((note, index) => {
+        const noteCard = document.createElement("div");
+        noteCard.className = "bg-white p-4 rounded-xl shadow-md";
+
+        noteCard.innerHTML = `
+          <p class="text-gray-800 mb-3 whitespace-pre-wrap">${note}</p>
+          <div class="flex justify-between">
+            <button onclick="editNote(${index})" class="bg-yellow-400 text-white px-3 py-1 rounded-lg hover:bg-yellow-500">Edit</button>
+            <button onclick="deleteNote(${index})" class="bg-red-500 text-white px-3 py-1 rounded-lg hover:bg-red-600">Delete</button>
+          </div>
+        `;
+        container.appendChild(noteCard);
+      });
+    }
+
+    // Add new note
+    function addNote() {
+      const noteInput = document.getElementById("noteInput");
+      const warning = document.getElementById("warning");
+      const noteText = noteInput.value.trim();
+
+      if (!noteText) {
+        warning.classList.remove("hidden");
+        return;
+      }
+      warning.classList.add("hidden");
+
+      const notes = getNotes();
+      notes.push(noteText);
+      saveNotes(notes);
+      noteInput.value = "";
+      displayNotes();
+    }
+
+    // Delete note
+    function deleteNote(index) {
+      const notes = getNotes();
+      notes.splice(index, 1);
+      saveNotes(notes);
+      displayNotes();
+    }
+
+    // Edit existing note
+    function editNote(index) {
+      const notes = getNotes();
+      const newText = prompt("Edit your note:", notes[index]);
+      if (newText !== null && newText.trim() !== "") {
+        notes[index] = newText.trim();
+        saveNotes(notes);
+        displayNotes();
+      }
+    }
+
+    // Initial display
+    displayNotes();
+  </script>
+
+</body>
+</html>
